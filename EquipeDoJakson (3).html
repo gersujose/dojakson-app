@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Equipe DoJakson</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#0f1314;--surface:#161c17;--surface2:#1e2820;--surface3:#253b1d;
+  --green:#253b1d;--green-light:#2e4a23;--green-bright:#4a7a35;
+  --orange:#ea601c;--orange-dim:#b84a14;--orange-bg:#2a1508;
+  --beige:#c3b198;--offwhite:#e7e6e6;--text:#e7e6e6;--text-dim:#c3b198;--text-muted:#5a6050;
+  --red:#e05555;--red-bg:#2a1212;--amber:#d4884a;--amber-bg:#251808;
+  --blue:#6a9fd8;--radius:14px;--radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden}
+
+/* LOADING */
+.loading-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg)}
+.loading-screen .logo-box{width:80px;height:80px;background:var(--green);border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(37,59,29,.5);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.loading-screen p{color:var(--text-muted);font-size:13px;letter-spacing:1px}
+
+/* LOGIN */
+.login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;background:var(--bg)}
+.logo-wrap{text-align:center;margin-bottom:52px}
+.logo-box{width:100px;height:100px;background:var(--green);border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 12px 40px rgba(37,59,29,.5)}
+.logo-box svg{width:72px;height:auto}
+.logo-sub{font-size:12px;color:var(--text-muted);letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+.login-card{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius);padding:24px;width:100%;max-width:340px}
+.login-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px}
+.profile-btn{width:100%;padding:15px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--surface3);background:var(--surface2);color:var(--text);cursor:pointer;display:flex;align-items:center;gap:14px;margin-bottom:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;text-align:left;transition:all .2s}
+.profile-btn:hover{border-color:var(--green-bright);background:var(--surface3)}
+.profile-btn .picon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--surface3)}
+.profile-btn.gestor .picon{background:var(--orange-bg)}
+.profile-btn .pinfo{flex:1}
+.profile-btn .pinfo small{display:block;font-size:12px;color:var(--text-muted);font-weight:400;margin-top:2px}
+.chevron{color:var(--text-muted);font-size:16px}
+
+/* APP */
+.app{display:none;flex-direction:column;min-height:100vh}
+.header{padding:14px 18px 10px;background:var(--green);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--green-light)}
+.header-logo svg{height:22px;width:auto}
+.header-right{display:flex;gap:8px;align-items:center}
+.badge-profile{font-size:10px;font-weight:700;letter-spacing:.5px;padding:4px 10px;border-radius:20px;text-transform:uppercase}
+.badge-profile.equipe{background:rgba(255,255,255,.12);color:var(--offwhite)}
+.badge-profile.gestor{background:var(--orange-dim);color:var(--offwhite)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green-bright);flex-shrink:0}
+.sync-dot.off{background:var(--red)}
+.btn-exit{background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:16px;padding:4px}
+
+.content{flex:1;overflow-y:auto;padding-bottom:76px}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--surface);border-top:1px solid var(--surface2);display:flex;z-index:100;overflow-x:auto}
+.nav-item{flex:0 0 auto;min-width:58px;display:flex;flex-direction:column;align-items:center;padding:9px 6px 11px;cursor:pointer;border:none;background:none;color:var(--text-muted);font-family:'DM Sans',sans-serif;gap:3px;transition:color .15s}
+.nav-item.active{color:var(--orange)}
+.nav-icon{font-size:18px;position:relative}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+.nav-badge{position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:8px;font-weight:700;padding:1px 4px;border-radius:8px;min-width:14px;text-align:center}
+
+.section{display:none;padding:18px}
+.section.active{display:block}
+
+/* DASHBOARD */
+.dash-hero{background:var(--green);border-radius:var(--radius);padding:18px;margin-bottom:14px;display:flex;align-items:center;gap:16px}
+.dash-hero-text h2{font-family:'DM Serif Display',serif;font-size:19px;color:var(--offwhite)}
+.dash-hero-text p{font-size:12px;color:rgba(227,230,230,.6);margin-top:3px}
+.dash-hero-icon{font-size:34px;margin-left:auto}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:14px 16px}
+.stat-card .val{font-size:28px;font-weight:700}
+.stat-card .lbl{font-size:10px;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+.stat-card.urg .val{color:var(--red)}
+.stat-card.ok .val{color:var(--green-bright)}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+
+/* CHARTS */
+.chart-card{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.chart-title{font-size:12px;font-weight:700;color:var(--offwhite);margin-bottom:3px}
+.chart-sub{font-size:10px;color:var(--text-muted);margin-bottom:12px}
+.chart-area{height:110px;display:flex;align-items:flex-end;gap:5px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.chart-bar-bg{flex:1;width:100%;background:var(--surface2);border-radius:4px 4px 0 0;display:flex;align-items:flex-end}
+.chart-bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .5s;min-height:2px}
+.chart-bar-val{font-size:8px;color:var(--text-dim);text-align:center}
+.chart-bar-label{font-size:9px;color:var(--text-muted);text-align:center}
+.chart-empty{text-align:center;padding:20px;color:var(--text-muted);font-size:11px}
+
+/* CARDS */
+.product-item{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.product-item:hover{border-color:var(--green-bright)}
+.pi{flex:1;min-width:0}
+.pname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--offwhite)}
+.pmeta{font-size:11px;color:var(--text-dim);margin-top:2px}
+.pstock{text-align:right;font-size:13px;font-weight:700}
+.punit{font-size:10px;color:var(--text-muted);text-align:right}
+
+/* TIPO TAGS */
+.tipo-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+.t-Coloração{background:#1a1a30;color:#9090e0}
+.t-Acessorios{background:var(--surface2);color:var(--text-muted)}
+.t-Oxidante{background:#241530;color:#b08ae0}
+.t-Finalizador{background:#0e1e30;color:var(--blue)}
+.t-Lavagem{background:#0e2020;color:#50c0c0}
+.t-Máscara{background:var(--amber-bg);color:var(--amber)}
+.t-Tratamento{background:#102010;color:var(--green-bright)}
+.t-Descolorante{background:var(--red-bg);color:var(--red)}
+
+/* STATUS */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge.urgente{background:var(--red-bg);color:var(--red)}
+.badge.seguro{background:#102010;color:var(--green-bright)}
+.badge.atencao{background:var(--amber-bg);color:var(--amber)}
+.badge.pendente{background:#1a1a08;color:#d4c44a}
+
+/* SEARCH & FILTER */
+.search-bar{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:11px 14px;display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;flex:1;min-width:0}
+.search-bar input::placeholder{color:var(--text-muted)}
+.filter-row{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.chip{padding:5px 13px;border-radius:20px;border:1px solid var(--surface3);background:var(--surface);color:var(--text-dim);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:all .15s}
+.chip.active{background:var(--green);border-color:var(--green-bright);color:var(--offwhite)}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;display:block}
+.form-input{width:100%;background:var(--surface);border:1.5px solid var(--surface3);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--green-bright)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a6050' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.btn-primary{width:100%;padding:14px;background:var(--orange);border:none;border-radius:var(--radius-sm);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:6px}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary:hover:not(:disabled){opacity:.88}
+.btn-secondary{width:100%;padding:12px;background:var(--surface2);border:1.5px solid var(--surface3);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-danger{width:100%;padding:12px;background:var(--red-bg);border:1.5px solid var(--red);border-radius:var(--radius-sm);color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-small-orange{padding:8px 16px;background:var(--orange);border:none;border-radius:8px;color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:22px 18px 34px;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--surface3);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:3px;color:var(--offwhite)}
+.modal-sub{font-size:12px;color:var(--text-dim);margin-bottom:16px}
+
+/* STOCK BAR */
+.stock-bar-wrap{margin:4px 0 14px}
+.stock-bar{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.stock-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.stock-bar-fill.low{background:var(--red)}
+.stock-bar-fill.mid{background:var(--amber)}
+.stock-bar-fill.ok{background:var(--green-bright)}
+.stock-bar-label{display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;color:var(--text-dim)}
+
+/* HISTORY */
+.history-item{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px}
+.history-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.history-dot.uso{background:var(--blue)}
+.history-dot.recebimento{background:var(--green-bright)}
+.history-dot.conferencia{background:var(--amber)}
+.history-dot.correcao{background:var(--orange)}
+.history-info{flex:1}
+.history-title{font-size:13px;font-weight:600;color:var(--offwhite)}
+.history-meta{font-size:11px;color:var(--text-dim);margin-top:2px}
+.history-val{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+
+/* PEDIDOS */
+.pedido-item{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:8px}
+.pedido-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pedido-name{font-size:13px;font-weight:600;flex:1;color:var(--offwhite)}
+.pedido-qty-main{font-size:15px;font-weight:700;color:var(--orange);text-align:right}
+.pedido-qty-sub{font-size:10px;color:var(--text-muted);text-align:right;margin-top:1px}
+.pedido-meta{font-size:11px;color:var(--text-dim);margin-top:5px}
+
+/* VALIDAÇÃO */
+.valid-item{background:var(--surface);border:1.5px solid #2a2a00;border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:10px}
+.valid-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.valid-name{font-size:13px;font-weight:600;color:var(--offwhite);flex:1;margin-right:8px}
+.valid-vals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.valid-val-box{background:var(--surface2);border-radius:6px;padding:7px 8px;text-align:center}
+.valid-val-box .vv-label{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.valid-val-box .vv-val{font-size:13px;font-weight:700}
+.valid-val-box.neg .vv-val{color:var(--red)}
+.valid-val-box.pos .vv-val{color:var(--green-bright)}
+.valid-actions{display:flex;gap:8px}
+.btn-aprovar{flex:1;padding:10px;background:var(--green);border:1px solid var(--green-bright);border-radius:8px;color:var(--offwhite);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.btn-rejeitar{flex:1;padding:10px;background:var(--red-bg);border:1px solid var(--red);border-radius:8px;color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+
+/* CORREÇÃO */
+.correcao-item{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.correcao-info{flex:1;min-width:0}
+.correcao-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--offwhite)}
+.correcao-meta{font-size:11px;color:var(--text-dim);margin-top:2px}
+.correcao-input{width:88px;background:var(--surface2);border:1.5px solid var(--surface3);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;text-align:center;outline:none;flex-shrink:0}
+.correcao-input:focus{border-color:var(--orange)}
+.correcao-input.changed{border-color:#d4c44a;color:#d4c44a}
+
+/* PRODUTOS */
+.prod-manage-item{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.prod-manage-info{flex:1;min-width:0}
+.prod-manage-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--offwhite)}
+.prod-manage-meta{font-size:11px;color:var(--text-dim);margin-top:2px;line-height:1.5}
+.prod-manage-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-icon{width:34px;height:34px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.btn-edit{background:var(--surface3);color:var(--offwhite)}
+.btn-del{background:var(--red-bg);color:var(--red)}
+
+.divider{height:1px;background:var(--surface2);margin:14px 0}
+.empty{text-align:center;padding:44px 20px;color:var(--text-muted)}
+.empty .eicon{font-size:36px;margin-bottom:10px}
+.empty p{font-size:13px}
+.summary-box{background:var(--surface);border:1px solid var(--surface2);border-radius:var(--radius-sm);padding:14px}
+.summary-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px}
+.summary-row:last-child{margin-bottom:0}
+.section-action{display:flex;justify-content:flex-end;margin-bottom:10px}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--offwhite);padding:11px 22px;border-radius:28px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:opacity .2s;white-space:nowrap;border:1px solid var(--green-bright);pointer-events:none}
+.toast.show{opacity:1}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="logo-box">
+    <svg viewBox="0 0 170 52" fill="none"><rect x="0" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="0" y="4" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="0" y="30" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="14" y="4" width="6" height="17" rx="1.5" fill="#e7e6e6"/><rect x="14" y="19" width="6" height="17" rx="1.5" fill="#e7e6e6"/><rect x="26" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="42" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="26" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="26" y="30" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="29" y="10" width="16" height="20" rx="1.5" fill="#253b1d"/><rect x="54" y="4" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="64" y="4" width="6" height="26" rx="1.5" fill="#e7e6e6"/><rect x="54" y="28" width="14" height="6" rx="1.5" fill="#e7e6e6"/><rect x="54" y="22" width="6" height="12" rx="1.5" fill="#e7e6e6"/><rect x="80" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="86" y="18" width="6" height="6" rx="1.5" fill="#e7e6e6"/><rect x="92" y="10" width="6" height="11" rx="1.5" fill="#e7e6e6"/><rect x="92" y="23" width="6" height="11" rx="1.5" fill="#e7e6e6"/><rect x="98" y="4" width="6" height="9" rx="1.5" fill="#e7e6e6"/><rect x="98" y="27" width="6" height="9" rx="1.5" fill="#e7e6e6"/><rect x="112" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="112" y="4" width="6" height="16" rx="1.5" fill="#e7e6e6"/><rect x="112" y="18" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="128" y="18" width="6" height="18" rx="1.5" fill="#e7e6e6"/><rect x="112" y="30" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="142" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="158" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="142" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="148" y="18" width="6" height="6" rx="1.5" fill="#e7e6e6"/></svg>
+  </div>
+  <p>Conectando ao banco de dados...</p>
+</div>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen" style="display:none">
+  <div class="logo-wrap">
+    <div class="logo-box">
+      <svg viewBox="0 0 170 52" fill="none"><rect x="0" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="0" y="4" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="0" y="30" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="14" y="4" width="6" height="17" rx="1.5" fill="#e7e6e6"/><rect x="14" y="19" width="6" height="17" rx="1.5" fill="#e7e6e6"/><rect x="26" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="42" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="26" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="26" y="30" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="29" y="10" width="16" height="20" rx="1.5" fill="#253b1d"/><rect x="54" y="4" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="64" y="4" width="6" height="26" rx="1.5" fill="#e7e6e6"/><rect x="54" y="28" width="14" height="6" rx="1.5" fill="#e7e6e6"/><rect x="54" y="22" width="6" height="12" rx="1.5" fill="#e7e6e6"/><rect x="80" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="86" y="18" width="6" height="6" rx="1.5" fill="#e7e6e6"/><rect x="92" y="10" width="6" height="11" rx="1.5" fill="#e7e6e6"/><rect x="92" y="23" width="6" height="11" rx="1.5" fill="#e7e6e6"/><rect x="98" y="4" width="6" height="9" rx="1.5" fill="#e7e6e6"/><rect x="98" y="27" width="6" height="9" rx="1.5" fill="#e7e6e6"/><rect x="112" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="112" y="4" width="6" height="16" rx="1.5" fill="#e7e6e6"/><rect x="112" y="18" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="128" y="18" width="6" height="18" rx="1.5" fill="#e7e6e6"/><rect x="112" y="30" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="142" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="158" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="142" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="148" y="18" width="6" height="6" rx="1.5" fill="#e7e6e6"/></svg>
+    </div>
+    <div class="logo-sub">Controle de Estoque</div>
+  </div>
+  <div class="login-card">
+    <div class="login-label">Entrar como</div>
+    <button class="profile-btn equipe" onclick="login('equipe')">
+      <div class="picon">👤</div>
+      <div class="pinfo">Equipe<small>Uso, recebimento e correção de estoque</small></div>
+      <span class="chevron">›</span>
+    </button>
+    <button class="profile-btn gestor" onclick="login('gestor')">
+      <div class="picon">👑</div>
+      <div class="pinfo">Gestor<small>Acesso completo + validação + pedidos</small></div>
+      <span class="chevron">›</span>
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-logo">
+      <svg viewBox="0 0 170 40" fill="none"><rect x="0" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="0" y="4" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="0" y="30" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="14" y="4" width="6" height="17" rx="1.5" fill="#e7e6e6"/><rect x="14" y="19" width="6" height="17" rx="1.5" fill="#e7e6e6"/><rect x="26" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="42" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="26" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="26" y="30" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="29" y="10" width="16" height="20" rx="1.5" fill="#253b1d"/><rect x="54" y="4" width="20" height="6" rx="1.5" fill="#e7e6e6"/><rect x="64" y="4" width="6" height="26" rx="1.5" fill="#e7e6e6"/><rect x="54" y="28" width="14" height="6" rx="1.5" fill="#e7e6e6"/><rect x="54" y="22" width="6" height="12" rx="1.5" fill="#e7e6e6"/><rect x="80" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="86" y="18" width="6" height="6" rx="1.5" fill="#e7e6e6"/><rect x="92" y="10" width="6" height="11" rx="1.5" fill="#e7e6e6"/><rect x="92" y="23" width="6" height="11" rx="1.5" fill="#e7e6e6"/><rect x="98" y="4" width="6" height="9" rx="1.5" fill="#e7e6e6"/><rect x="98" y="27" width="6" height="9" rx="1.5" fill="#e7e6e6"/><rect x="112" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="112" y="4" width="6" height="16" rx="1.5" fill="#e7e6e6"/><rect x="112" y="18" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="128" y="18" width="6" height="18" rx="1.5" fill="#e7e6e6"/><rect x="112" y="30" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="142" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="158" y="4" width="6" height="32" rx="1.5" fill="#e7e6e6"/><rect x="142" y="4" width="22" height="6" rx="1.5" fill="#e7e6e6"/><rect x="148" y="18" width="6" height="6" rx="1.5" fill="#e7e6e6"/></svg>
+    </div>
+    <div class="header-right">
+      <div class="sync-dot" id="syncDot" title="Sincronizado"></div>
+      <span class="badge-profile" id="badgeProfile"></span>
+      <button class="btn-exit" onclick="logout()">⏏</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="section active" id="sec-home">
+      <div class="dash-hero">
+        <div class="dash-hero-text"><h2 id="greetText">Olá!</h2><p id="greetDate"></p></div>
+        <div class="dash-hero-icon">✂️</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card urg"><div class="val" id="stUrgente">—</div><div class="lbl">Urgentes 🔴</div></div>
+        <div class="stat-card ok"><div class="val" id="stSeguro">—</div><div class="lbl">Seguros ✅</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">💸 Valor financeiro utilizado por mês</div>
+        <div class="chart-sub">Lançamentos de uso × preço informado</div>
+        <div class="chart-area" id="chartUso"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📉 Perda de estoque por mês</div>
+        <div class="chart-sub">Diferenças negativas nas conferências aprovadas</div>
+        <div class="chart-area" id="chartPerda"></div>
+      </div>
+      <div class="sec-title">Últimas movimentações</div>
+      <div id="recentAct"></div>
+    </div>
+
+    <div class="section" id="sec-uso">
+      <div class="sec-title">Registrar uso</div>
+      <div class="search-bar"><span>🔍</span><input type="text" placeholder="Buscar produto..." id="searchUso" oninput="renderUso()"></div>
+      <div class="filter-row" id="fRowUso"></div>
+      <div id="usoList"></div>
+    </div>
+
+    <div class="section" id="sec-recebimento">
+      <div class="sec-title">Registrar recebimento</div>
+      <div class="search-bar"><span>🔍</span><input type="text" placeholder="Buscar produto..." id="searchRec" oninput="renderRec()"></div>
+      <div class="filter-row" id="fRowRec"></div>
+      <div id="recList"></div>
+    </div>
+
+    <div class="section" id="sec-correcao">
+      <div class="sec-title">Correção de estoque</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Ajuste os valores — serão enviados ao gestor para validação antes de atualizar o estoque.</p>
+      <div class="search-bar"><span>🔍</span><input type="text" placeholder="Buscar produto..." id="searchCorr" oninput="renderCorrecao()"></div>
+      <div class="filter-row" id="fRowCorr"></div>
+      <div id="correcaoList"></div>
+      <button class="btn-primary" id="btnEnviar" onclick="enviarCorrecao()">📤 Enviar para validação</button>
+    </div>
+
+    <div class="section" id="sec-pedidos">
+      <div class="sec-title">O que precisa de pedido</div>
+      <div id="pedidosList"></div>
+      <div class="divider"></div>
+      <div id="pedidoSummary"></div>
+    </div>
+
+    <div class="section" id="sec-conferencia">
+      <div class="sec-title">Validação de correções</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Aprove ou rejeite as correções enviadas pela equipe.</p>
+      <div id="validacaoList"></div>
+    </div>
+
+    <div class="section" id="sec-produtos">
+      <div class="sec-title">Gestão de produtos</div>
+      <div class="section-action"><button class="btn-small-orange" onclick="openNovoProduto()">+ Novo produto</button></div>
+      <div class="search-bar"><span>🔍</span><input type="text" placeholder="Buscar produto..." id="searchProd" oninput="renderProdutos()"></div>
+      <div class="filter-row" id="fRowProd"></div>
+      <div id="produtosList"></div>
+    </div>
+
+    <div class="section" id="sec-historico">
+      <div class="sec-title">Histórico de movimentações</div>
+      <div class="filter-row">
+        <div class="chip active" onclick="setHistFilt('todos',this)">Todos</div>
+        <div class="chip" onclick="setHistFilt('uso',this)">Uso</div>
+        <div class="chip" onclick="setHistFilt('recebimento',this)">Recebimento</div>
+        <div class="chip" onclick="setHistFilt('correcao',this)">Correção</div>
+        <div class="chip" onclick="setHistFilt('conferencia',this)">Conferência</div>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goTo('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Início</span></button>
+    <button class="nav-item" onclick="goTo('uso',this)"><span class="nav-icon">📤</span><span class="nav-label">Uso</span></button>
+    <button class="nav-item" onclick="goTo('recebimento',this)"><span class="nav-icon">📥</span><span class="nav-label">Receb.</span></button>
+    <button class="nav-item" onclick="goTo('correcao',this)"><span class="nav-icon">⚖️</span><span class="nav-label">Correção</span></button>
+    <button class="nav-item" id="navPedidos" onclick="goTo('pedidos',this)" style="display:none"><span class="nav-icon">🛒</span><span class="nav-label">Pedidos</span></button>
+    <button class="nav-item" id="navConf" onclick="goTo('conferencia',this)" style="display:none"><span class="nav-icon" id="navConfIcon">✅</span><span class="nav-label">Validar</span></button>
+    <button class="nav-item" onclick="goTo('produtos',this)"><span class="nav-icon">📦</span><span class="nav-label">Produtos</span></button>
+    <button class="nav-item" onclick="goTo('historico',this)"><span class="nav-icon">📋</span><span class="nav-label">Histórico</span></button>
+  </nav>
+</div>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modalUso">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="muTitle"></div>
+    <div class="modal-sub" id="muSub"></div>
+    <div class="stock-bar-wrap">
+      <div class="stock-bar-label"><span>Estoque atual</span><span id="muStock"></span></div>
+      <div class="stock-bar"><div class="stock-bar-fill" id="muBar"></div></div>
+    </div>
+    <div class="form-group"><label class="form-label">Quantidade usada</label><input type="number" class="form-input" id="usoQty" placeholder="Ex: 30" inputmode="decimal" step="0.1" min="0"></div>
+    <div class="form-group"><label class="form-label">Valor unitário (R$ por unidade, opcional)</label><input type="number" class="form-input" id="usoPreco" placeholder="Ex: 0.05" inputmode="decimal" step="0.01" min="0"></div>
+    <div class="form-group"><label class="form-label">Observação (opcional)</label><input type="text" class="form-input" id="usoObs" placeholder="Ex: serviço duplo..."></div>
+    <button class="btn-primary" onclick="confirmarUso()">✓ Confirmar Uso</button>
+    <button class="btn-secondary" onclick="closeModal('modalUso')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalRec">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="mrTitle"></div>
+    <div class="modal-sub" id="mrSub"></div>
+    <div class="form-group"><label class="form-label">Quantidade recebida</label><input type="number" class="form-input" id="recQty" placeholder="Ex: 1000" inputmode="decimal" step="0.1" min="0"></div>
+    <div class="form-group"><label class="form-label">Forma de pagamento</label>
+      <select class="form-input form-select" id="recPag"><option value="">Selecione...</option><option>Boleto</option><option>PIX</option><option>Cartão</option><option>A prazo</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Observação (opcional)</label><input type="text" class="form-input" id="recObs" placeholder="Ex: NF 1234..."></div>
+    <button class="btn-primary" onclick="confirmarRec()">✓ Confirmar Recebimento</button>
+    <button class="btn-secondary" onclick="closeModal('modalRec')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalProd">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="mpTitle">Novo Produto</div>
+    <div class="modal-sub">Preencha os dados do produto</div>
+    <input type="hidden" id="mpId">
+    <div class="form-group"><label class="form-label">Nome do produto</label><input type="text" class="form-input" id="mpNome" placeholder="Ex: Color Perfect 9.0"></div>
+    <div class="form-group"><label class="form-label">Tipo</label>
+      <select class="form-input form-select" id="mpTipo"><option>Coloração</option><option>Oxidante</option><option>Descolorante</option><option>Lavagem</option><option>Máscara</option><option>Tratamento</option><option>Finalizador</option><option>Acessorios</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Unidade</label>
+      <select class="form-input form-select" id="mpUn"><option value="g">g (gramas)</option><option value="mL">mL (mililitros)</option><option value="un">un (unidade)</option><option value="F">F (frasco)</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Tamanho da embalagem</label><input type="number" class="form-input" id="mpEmb" placeholder="Ex: 58" inputmode="decimal"></div>
+    <div class="form-group"><label class="form-label">Estoque mínimo</label><input type="number" class="form-input" id="mpMin" placeholder="Ex: 30" inputmode="decimal"></div>
+    <div class="form-group"><label class="form-label">Consumo mensal base</label><input type="number" class="form-input" id="mpMensal" placeholder="Ex: 100" inputmode="decimal"></div>
+    <div class="form-group"><label class="form-label">Estoque atual</label><input type="number" class="form-input" id="mpEstoque" placeholder="Ex: 0" inputmode="decimal"></div>
+    <button class="btn-primary" onclick="salvarProduto()">✓ Salvar Produto</button>
+    <button class="btn-secondary" onclick="closeModal('modalProd')">Cancelar</button>
+    <button class="btn-danger" id="btnDeletarProd" onclick="deletarProduto()" style="display:none">🗑 Excluir produto</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA0ksqqjlfEa9nb2lvJ2FeI4gi67Pyp8Ak",
+  authDomain: "estoque-dojakson.firebaseapp.com",
+  projectId: "estoque-dojakson",
+  storageBucket: "estoque-dojakson.firebasestorage.app",
+  messagingSenderId: "940430030900",
+  appId: "1:940430030900:web:e91541316b9a49672ef261"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+
+// ─── STATE ───
+const TIPOS = ['Todos','Coloração','Oxidante','Descolorante','Lavagem','Máscara','Tratamento','Finalizador','Acessorios'];
+let profile = null, selId = null, histFilt = 'todos';
+let usoFilt = 'Todos', recFilt = 'Todos', corrFilt = 'Todos', prodFilt = 'Todos';
+let PRODUTOS = [], HISTORY = [], PENDENTES = [];
+let nextId = 200;
+let unsubProdutos, unsubHistory, unsubPendentes;
+
+const PRODUTOS_DEFAULT = [
+  {id:1,nome:'Agima - Retira Manchas',tipo:'Acessorios',un:'mL',mensal:45.1,minimo:12,embalagem:500,estoque:0},
+  {id:2,nome:'Papel Laminado G',tipo:'Acessorios',un:'g',mensal:1464.6,minimo:390,embalagem:1000,estoque:0},
+  {id:3,nome:'Papel Laminado P',tipo:'Acessorios',un:'g',mensal:645.9,minimo:172,embalagem:1000,estoque:0},
+  {id:4,nome:'Truss Color - Skin Protector',tipo:'Acessorios',un:'g',mensal:12.6,minimo:3.4,embalagem:60,estoque:0},
+  {id:5,nome:'Color Perfect 0.11',tipo:'Coloração',un:'g',mensal:9.7,minimo:5.2,embalagem:58,estoque:0},
+  {id:6,nome:'Color Perfect 0.33',tipo:'Coloração',un:'g',mensal:1.5,minimo:0.8,embalagem:58,estoque:0},
+  {id:7,nome:'Color Perfect 0.43',tipo:'Coloração',un:'g',mensal:21.1,minimo:11.3,embalagem:58,estoque:0},
+  {id:8,nome:'Color Perfect 0.45',tipo:'Coloração',un:'g',mensal:10,minimo:5.3,embalagem:58,estoque:0},
+  {id:9,nome:'Color Perfect 12.0',tipo:'Coloração',un:'g',mensal:181.1,minimo:96.6,embalagem:58,estoque:0},
+  {id:10,nome:'Color Perfect 4.0',tipo:'Coloração',un:'g',mensal:40.3,minimo:21.5,embalagem:58,estoque:0},
+  {id:11,nome:'Color Perfect 55.46',tipo:'Coloração',un:'g',mensal:118.3,minimo:63.1,embalagem:58,estoque:0},
+  {id:12,nome:'Color Perfect 6.0',tipo:'Coloração',un:'g',mensal:12.7,minimo:6.8,embalagem:58,estoque:0},
+  {id:13,nome:'Color Perfect 6.03',tipo:'Coloração',un:'g',mensal:3,minimo:1.6,embalagem:58,estoque:0},
+  {id:14,nome:'Color Perfect 6.07',tipo:'Coloração',un:'g',mensal:22,minimo:11.7,embalagem:58,estoque:0},
+  {id:15,nome:'Color Perfect 6.1',tipo:'Coloração',un:'g',mensal:20.7,minimo:11,embalagem:58,estoque:0},
+  {id:16,nome:'Color Perfect 6.45',tipo:'Coloração',un:'g',mensal:82.2,minimo:43.8,embalagem:58,estoque:0},
+  {id:17,nome:'Color Perfect 66.46',tipo:'Coloração',un:'g',mensal:82,minimo:43.7,embalagem:58,estoque:0},
+  {id:18,nome:'Color Perfect 7.0',tipo:'Coloração',un:'g',mensal:14,minimo:7.5,embalagem:58,estoque:0},
+  {id:19,nome:'Color Perfect 7.37',tipo:'Coloração',un:'g',mensal:36.1,minimo:19.3,embalagem:58,estoque:0},
+  {id:20,nome:'Color Perfect 7.4',tipo:'Coloração',un:'g',mensal:190.8,minimo:101.8,embalagem:58,estoque:0},
+  {id:21,nome:'Color Perfect 7.7',tipo:'Coloração',un:'g',mensal:101.2,minimo:54,embalagem:58,estoque:0},
+  {id:22,nome:'Color Perfect 8.0',tipo:'Coloração',un:'g',mensal:2.1,minimo:1.1,embalagem:58,estoque:0},
+  {id:23,nome:'Color Perfect 8.3',tipo:'Coloração',un:'g',mensal:222.1,minimo:118.5,embalagem:58,estoque:0},
+  {id:24,nome:'Color Perfect 8.4',tipo:'Coloração',un:'g',mensal:63.4,minimo:33.8,embalagem:58,estoque:0},
+  {id:25,nome:'Color Perfect 8.73',tipo:'Coloração',un:'g',mensal:10,minimo:5.3,embalagem:58,estoque:0},
+  {id:26,nome:'Color Touch 0.34',tipo:'Coloração',un:'g',mensal:20,minimo:10.7,embalagem:58,estoque:0},
+  {id:27,nome:'Color Touch 0.88',tipo:'Coloração',un:'g',mensal:3.2,minimo:1.7,embalagem:58,estoque:0},
+  {id:28,nome:'Color Touch 4.0',tipo:'Coloração',un:'g',mensal:35.4,minimo:18.9,embalagem:58,estoque:0},
+  {id:29,nome:'Color Touch 6.0',tipo:'Coloração',un:'g',mensal:10,minimo:5.3,embalagem:58,estoque:0},
+  {id:30,nome:'Color Touch 6.7',tipo:'Coloração',un:'g',mensal:4.6,minimo:2.5,embalagem:58,estoque:0},
+  {id:31,nome:'Color Touch 6.77',tipo:'Coloração',un:'g',mensal:10,minimo:5.3,embalagem:58,estoque:0},
+  {id:32,nome:'Color Touch 7.0',tipo:'Coloração',un:'g',mensal:4.2,minimo:2.2,embalagem:58,estoque:0},
+  {id:33,nome:'Color Touch 7.43',tipo:'Coloração',un:'g',mensal:8.7,minimo:4.6,embalagem:58,estoque:0},
+  {id:34,nome:'Color Touch 7.73',tipo:'Coloração',un:'g',mensal:73.2,minimo:39,embalagem:58,estoque:0},
+  {id:35,nome:'Color Touch 9.03',tipo:'Coloração',un:'g',mensal:30.1,minimo:16.1,embalagem:58,estoque:0},
+  {id:36,nome:'Illumina 10.38',tipo:'Coloração',un:'g',mensal:122,minimo:65.1,embalagem:58,estoque:0},
+  {id:37,nome:'Illumina 4',tipo:'Coloração',un:'g',mensal:12.4,minimo:6.6,embalagem:58,estoque:0},
+  {id:38,nome:'Illumina 5',tipo:'Coloração',un:'g',mensal:76.3,minimo:40.7,embalagem:58,estoque:0},
+  {id:39,nome:'Illumina 5.02',tipo:'Coloração',un:'g',mensal:31,minimo:16.5,embalagem:58,estoque:0},
+  {id:40,nome:'Illumina 5.43',tipo:'Coloração',un:'g',mensal:37.9,minimo:20.2,embalagem:58,estoque:0},
+  {id:41,nome:'Illumina 5.7',tipo:'Coloração',un:'g',mensal:45.4,minimo:24.2,embalagem:58,estoque:0},
+  {id:42,nome:'Illumina 6',tipo:'Coloração',un:'g',mensal:91.6,minimo:48.9,embalagem:58,estoque:0},
+  {id:43,nome:'Illumina 6.16',tipo:'Coloração',un:'g',mensal:91.3,minimo:48.7,embalagem:58,estoque:0},
+  {id:44,nome:'Illumina 6.37',tipo:'Coloração',un:'g',mensal:5,minimo:2.7,embalagem:58,estoque:0},
+  {id:45,nome:'Illumina 7',tipo:'Coloração',un:'g',mensal:18.5,minimo:9.9,embalagem:58,estoque:0},
+  {id:46,nome:'Illumina 7.31',tipo:'Coloração',un:'g',mensal:39.1,minimo:20.9,embalagem:58,estoque:0},
+  {id:47,nome:'Illumina 7.35',tipo:'Coloração',un:'g',mensal:60.9,minimo:32.5,embalagem:58,estoque:0},
+  {id:48,nome:'Illumina 7.43',tipo:'Coloração',un:'g',mensal:204.6,minimo:109.1,embalagem:58,estoque:0},
+  {id:49,nome:'Illumina 7.7',tipo:'Coloração',un:'g',mensal:45.8,minimo:24.4,embalagem:58,estoque:0},
+  {id:50,nome:'Illumina 8.05',tipo:'Coloração',un:'g',mensal:70.9,minimo:37.8,embalagem:58,estoque:0},
+  {id:51,nome:'Illumina 8.37',tipo:'Coloração',un:'g',mensal:57.9,minimo:30.9,embalagem:58,estoque:0},
+  {id:52,nome:'Illumina 8.38',tipo:'Coloração',un:'g',mensal:143.3,minimo:76.4,embalagem:58,estoque:0},
+  {id:53,nome:'Illumina 9.03',tipo:'Coloração',un:'g',mensal:35.6,minimo:19,embalagem:58,estoque:0},
+  {id:54,nome:'Illumina 9.7',tipo:'Coloração',un:'g',mensal:5.4,minimo:2.9,embalagem:58,estoque:0},
+  {id:55,nome:'Blondor Free Lights',tipo:'Descolorante',un:'mL',mensal:577.6,minimo:308.1,embalagem:800,estoque:0},
+  {id:56,nome:'Blondor PLEX Nº 1',tipo:'Descolorante',un:'mL',mensal:688.4,minimo:367.1,embalagem:800,estoque:0},
+  {id:57,nome:'Keune Style Freestyler',tipo:'Finalizador',un:'mL',mensal:500,minimo:66.7,embalagem:500,estoque:0},
+  {id:58,nome:'Potion 9 - Creme Modelador',tipo:'Finalizador',un:'mL',mensal:15.1,minimo:8.1,embalagem:150,estoque:0},
+  {id:59,nome:'Rush Hour',tipo:'Finalizador',un:'mL',mensal:200,minimo:26.7,embalagem:200,estoque:600},
+  {id:60,nome:'Liquid Hair',tipo:'Finalizador',un:'mL',mensal:200,minimo:26.7,embalagem:200,estoque:400},
+  {id:61,nome:'Get a Grip',tipo:'Finalizador',un:'mL',mensal:300,minimo:160,embalagem:75,estoque:75},
+  {id:62,nome:'Blond Absolu Bain',tipo:'Lavagem',un:'mL',mensal:10,minimo:2.7,embalagem:250,estoque:0},
+  {id:63,nome:'BRILL COND NORMAL',tipo:'Lavagem',un:'mL',mensal:1000,minimo:533,embalagem:1000,estoque:0},
+  {id:64,nome:'BRILL SHP NORMAL',tipo:'Lavagem',un:'mL',mensal:1000,minimo:533,embalagem:1000,estoque:0},
+  {id:65,nome:'Chroma Absolu Bain',tipo:'Lavagem',un:'mL',mensal:61.2,minimo:16.3,embalagem:250,estoque:0},
+  {id:66,nome:'Curl Manifesto Bain',tipo:'Lavagem',un:'mL',mensal:8.1,minimo:2.2,embalagem:250,estoque:0},
+  {id:67,nome:'ENRICH COND NORMAL',tipo:'Lavagem',un:'mL',mensal:1000,minimo:533,embalagem:1000,estoque:0},
+  {id:68,nome:'ENRICH SHP NORMAL',tipo:'Lavagem',un:'mL',mensal:1000,minimo:533,embalagem:1000,estoque:0},
+  {id:69,nome:'Fusion - Cond.',tipo:'Lavagem',un:'mL',mensal:21.4,minimo:11.4,embalagem:1000,estoque:0},
+  {id:70,nome:'Fusion - Sh.',tipo:'Lavagem',un:'mL',mensal:20.6,minimo:11,embalagem:1000,estoque:0},
+  {id:71,nome:'INVIGO AQUA PURE SHP',tipo:'Lavagem',un:'mL',mensal:1000,minimo:533,embalagem:1000,estoque:0},
+  {id:72,nome:'Nutritive - Bain Satin',tipo:'Lavagem',un:'mL',mensal:20.8,minimo:5.5,embalagem:250,estoque:0},
+  {id:73,nome:'Resistance Bain',tipo:'Lavagem',un:'mL',mensal:10,minimo:2.7,embalagem:250,estoque:0},
+  {id:74,nome:'Ultimate Luxe Oil - Sh.',tipo:'Lavagem',un:'mL',mensal:10,minimo:5.3,embalagem:250,estoque:0},
+  {id:75,nome:'Fusion - Masc.',tipo:'Máscara',un:'mL',mensal:6,minimo:3.2,embalagem:500,estoque:0},
+  {id:76,nome:'Ultimate Luxe Oil - Masc.',tipo:'Máscara',un:'mL',mensal:19.3,minimo:5.1,embalagem:500,estoque:0},
+  {id:77,nome:'Bond Stabilizer Nº 2',tipo:'Máscara',un:'mL',mensal:15.4,minimo:8.2,embalagem:500,estoque:0},
+  {id:78,nome:'Ox 13 Vol 4%',tipo:'Oxidante',un:'mL',mensal:902.5,minimo:481,embalagem:1000,estoque:0},
+  {id:79,nome:'Ox 20 Vol 6% - Perfect',tipo:'Oxidante',un:'mL',mensal:1473.7,minimo:786,embalagem:1000,estoque:0},
+  {id:80,nome:'Ox 20 Vol 6% Freelights',tipo:'Oxidante',un:'mL',mensal:429.9,minimo:229,embalagem:1000,estoque:0},
+  {id:81,nome:'Ox 30 Vol 9% - Perfect',tipo:'Oxidante',un:'mL',mensal:456.9,minimo:244,embalagem:1000,estoque:0},
+  {id:82,nome:'Ox 30 Vol 9% Freelights',tipo:'Oxidante',un:'mL',mensal:226.9,minimo:121,embalagem:1000,estoque:0},
+  {id:83,nome:'Ox 40 Vol 12%',tipo:'Oxidante',un:'mL',mensal:353.5,minimo:189,embalagem:1000,estoque:0},
+  {id:84,nome:'Ox Color Touch 1,9%',tipo:'Oxidante',un:'mL',mensal:153.6,minimo:82,embalagem:1000,estoque:0},
+  {id:85,nome:'Ox Color Touch 4%',tipo:'Oxidante',un:'mL',mensal:309.7,minimo:165,embalagem:1000,estoque:0},
+  {id:86,nome:'Booster - Anti-frizz',tipo:'Tratamento',un:'mL',mensal:14.4,minimo:3.8,embalagem:120,estoque:0},
+  {id:87,nome:'Booster - Brilliance',tipo:'Tratamento',un:'mL',mensal:39.9,minimo:10.6,embalagem:120,estoque:0},
+  {id:88,nome:'Booster - Cicablond',tipo:'Tratamento',un:'mL',mensal:7,minimo:1.9,embalagem:120,estoque:0},
+  {id:89,nome:'Booster - Nutrition',tipo:'Tratamento',un:'mL',mensal:6.9,minimo:1.8,embalagem:120,estoque:0},
+  {id:90,nome:'Booster - Reconstruction',tipo:'Tratamento',un:'mL',mensal:19.1,minimo:5.1,embalagem:120,estoque:0},
+  {id:91,nome:'Concentre - Ultra-violet',tipo:'Tratamento',un:'F',mensal:1,minimo:0.3,embalagem:1,estoque:0},
+  {id:92,nome:'Concentre - Chroma Absolu',tipo:'Tratamento',un:'F',mensal:4,minimo:1.1,embalagem:1,estoque:0},
+  {id:93,nome:'Concentre - Curl Manifesto',tipo:'Tratamento',un:'F',mensal:2,minimo:0.5,embalagem:1,estoque:0},
+  {id:94,nome:'Concentre - Genesis',tipo:'Tratamento',un:'F',mensal:3,minimo:0.8,embalagem:1,estoque:0},
+  {id:95,nome:'Concentre - Nutritive',tipo:'Tratamento',un:'F',mensal:3,minimo:0.8,embalagem:1,estoque:0},
+  {id:96,nome:'Concentre - Resistance',tipo:'Tratamento',un:'F',mensal:5,minimo:1.3,embalagem:1,estoque:0},
+];
+
+// ─── INIT ───
+async function initApp() {
+  try {
+    setSyncStatus(false);
+    // Check if products exist in Firestore; if not, seed them
+    const snap = await getDocs(collection(db, 'produtos'));
+    if (snap.empty) {
+      for (const p of PRODUTOS_DEFAULT) {
+        await setDoc(doc(db, 'produtos', String(p.id)), p);
+      }
+    }
+    setSyncStatus(true);
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+  } catch(e) {
+    document.querySelector('#loadingScreen p').textContent = 'Erro de conexão. Verifique a internet.';
+    console.error(e);
+  }
+}
+
+function setSyncStatus(ok) {
+  const dot = document.getElementById('syncDot');
+  if (dot) { dot.className = 'sync-dot' + (ok ? '' : ' off'); dot.title = ok ? 'Sincronizado' : 'Sem conexão'; }
+}
+
+function subscribeAll() {
+  // PRODUTOS - realtime
+  unsubProdutos = onSnapshot(collection(db, 'produtos'), snap => {
+    PRODUTOS = snap.docs.map(d => ({...d.data(), id: d.data().id || parseInt(d.id)}));
+    PRODUTOS.sort((a,b) => a.nome.localeCompare(b.nome));
+    nextId = PRODUTOS.length ? Math.max(...PRODUTOS.map(p => p.id)) + 1 : 200;
+    setSyncStatus(true);
+    if (profile) renderAll();
+  }, () => setSyncStatus(false));
+
+  // HISTORY - realtime (last 200)
+  const hq = query(collection(db, 'historico'), orderBy('ts', 'desc'), limit(200));
+  unsubHistory = onSnapshot(hq, snap => {
+    HISTORY = snap.docs.map(d => d.data()).reverse();
+    if (profile) { renderHome(); renderHistory(); renderProdutos(); }
+  }, () => {});
+
+  // PENDENTES - realtime
+  unsubPendentes = onSnapshot(collection(db, 'pendentes'), snap => {
+    PENDENTES = snap.docs.map(d => ({...d.data(), docId: d.id}));
+    if (profile) { renderValidacao(); updatePendenteBadge(); }
+  }, () => {});
+}
+
+function unsubscribeAll() {
+  if (unsubProdutos) unsubProdutos();
+  if (unsubHistory) unsubHistory();
+  if (unsubPendentes) unsubPendentes();
+}
+
+// ─── UTILS ───
+function st(p) { if (p.estoque <= 0 || p.estoque < p.minimo) return 'urgente'; if (p.estoque < p.minimo * 1.5) return 'atencao'; return 'seguro'; }
+function stLabel(p) { const s = st(p); return s === 'urgente' ? '🔴 Urgente' : s === 'atencao' ? '🟡 Atenção' : '🟢 Seguro'; }
+function fmt(n) { const v = parseFloat(n); if (isNaN(v)) return '0'; return v % 1 === 0 ? v.toString() : v.toFixed(1).replace('.', ','); }
+function fmtData() { return new Date().toLocaleDateString('pt-BR'); }
+function tipoLabel(t) { return t==='uso'?'📤 Uso':t==='recebimento'?'📥 Recebimento':t==='correcao'?'⚖️ Correção':'🔍 Conferência'; }
+function histColor(t) { return t==='uso'?'var(--blue)':t==='recebimento'?'var(--green-bright)':t==='correcao'?'var(--orange)':'var(--amber)'; }
+
+// ─── AUTH ───
+function login(p) {
+  profile = p;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('badgeProfile').textContent = p === 'gestor' ? '👑 Gestor' : '👤 Equipe';
+  document.getElementById('badgeProfile').className = 'badge-profile ' + p;
+  if (p === 'gestor') { document.getElementById('navPedidos').style.display = 'flex'; document.getElementById('navConf').style.display = 'flex'; }
+  subscribeAll();
+  buildFilters();
+  renderGreeting();
+}
+window.login = login;
+
+function logout() {
+  profile = null;
+  unsubscribeAll();
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('navPedidos').style.display = 'none';
+  document.getElementById('navConf').style.display = 'none';
+  document.querySelectorAll('.nav-item').forEach((n,i) => n.classList.toggle('active', i===0));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-home').classList.add('active');
+}
+window.logout = logout;
+
+function renderAll() { renderHome(); renderUso(); renderRec(); renderCorrecao(); renderProdutos(); if (profile==='gestor') { renderPedidos(); renderValidacao(); } renderHistory(); }
+
+function goTo(s, btn) {
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  document.getElementById('sec-' + s).classList.add('active');
+  btn.classList.add('active');
+}
+window.goTo = goTo;
+
+function buildFilters() {
+  [['fRowUso','uso'],['fRowRec','rec'],['fRowCorr','corr'],['fRowProd','prod']].forEach(([id, which]) => {
+    document.getElementById(id).innerHTML = TIPOS.map(t => `<div class="chip ${t==='Todos'?'active':''}" onclick="setFilt('${which}','${t}',this)">${t}</div>`).join('');
+  });
+}
+
+window.setFilt = function(which, t, el) {
+  if (which==='uso') usoFilt=t; else if (which==='rec') recFilt=t; else if (which==='corr') corrFilt=t; else prodFilt=t;
+  const rowId = which==='uso'?'fRowUso':which==='rec'?'fRowRec':which==='corr'?'fRowCorr':'fRowProd';
+  document.querySelectorAll('#'+rowId+' .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (which==='uso') renderUso(); else if (which==='rec') renderRec(); else if (which==='corr') renderCorrecao(); else renderProdutos();
+};
+
+// ─── DASHBOARD ───
+function renderGreeting() {
+  const now = new Date();
+  document.getElementById('greetText').textContent = profile==='gestor' ? 'Olá, Gestor! 👑' : 'Olá, Equipe! ✌️';
+  document.getElementById('greetDate').textContent = now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+}
+
+function getMeses() {
+  const meses = []; const now = new Date();
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth()-i, 1); meses.push({m:d.getMonth()+1, y:d.getFullYear(), label:d.toLocaleDateString('pt-BR',{month:'short'})}); }
+  return meses;
+}
+
+function renderHome() {
+  renderGreeting();
+  document.getElementById('stUrgente').textContent = PRODUTOS.filter(p => st(p)==='urgente').length;
+  document.getElementById('stSeguro').textContent = PRODUTOS.filter(p => st(p)==='seguro').length;
+
+  const meses = getMeses();
+  const dataUso = meses.map(({m,y,label}) => {
+    const total = HISTORY.filter(h => h.tipo==='uso' && getM(h.data)===m && getY(h.data)===y)
+      .reduce((s,h) => s + (parseFloat(h.qty)||0) * (parseFloat(h.preco)||0), 0);
+    return {label, val: total};
+  });
+  const dataPerda = meses.map(({m,y,label}) => {
+    const total = HISTORY.filter(h => h.tipo==='conferencia' && h.negativo && getM(h.data)===m && getY(h.data)===y)
+      .reduce((s,h) => s + (parseFloat(h.qty)||0) * (parseFloat(h.precoUnit)||0), 0);
+    return {label, val: total};
+  });
+  renderBarChart('chartUso', dataUso, 'var(--orange)');
+  renderBarChart('chartPerda', dataPerda, 'var(--red)');
+
+  const recent = [...HISTORY].slice(-5).reverse();
+  const el = document.getElementById('recentAct');
+  if (!recent.length) { el.innerHTML = '<div class="empty"><div class="eicon">📭</div><p>Nenhuma movimentação ainda</p></div>'; return; }
+  el.innerHTML = recent.map(h => `<div class="history-item"><div class="history-dot ${h.tipo}"></div><div class="history-info"><div class="history-title">${h.produto}</div><div class="history-meta">${tipoLabel(h.tipo)} · ${h.data}</div></div><div class="history-val" style="color:${histColor(h.tipo)}">${h.tipo==='uso'||h.tipo==='conferencia'?'-':'+'}${h.qty} ${h.un}</div></div>`).join('');
+}
+
+function getM(data) { const p = data.split('/'); return parseInt(p[1]||0); }
+function getY(data) { const p = data.split('/'); return parseInt(p[2]||0); }
+
+function renderBarChart(id, data, color) {
+  const el = document.getElementById(id);
+  const max = Math.max(...data.map(d=>d.val), 0.01);
+  const hasData = data.some(d=>d.val>0);
+  if (!hasData) { el.innerHTML = '<div class="chart-empty">Sem dados ainda — os gráficos crescem conforme os lançamentos são feitos.</div>'; return; }
+  el.innerHTML = data.map(d => {
+    const pct = Math.max(2, Math.round((d.val/max)*100));
+    const valStr = d.val > 0 ? 'R$'+(d.val<1000?Math.round(d.val):Math.round(d.val/1000)+'k') : '';
+    return `<div class="chart-bar-wrap"><div class="chart-bar-val">${valStr}</div><div class="chart-bar-bg"><div class="chart-bar-fill" style="height:${pct}%;background:${color}"></div></div><div class="chart-bar-label">${d.label}</div></div>`;
+  }).join('');
+}
+
+// ─── USO ───
+function renderUso() {
+  const q = document.getElementById('searchUso').value.toLowerCase();
+  const list = PRODUTOS.filter(p => (usoFilt==='Todos'||p.tipo===usoFilt) && p.nome.toLowerCase().includes(q));
+  const el = document.getElementById('usoList');
+  if (!list.length) { el.innerHTML = '<div class="empty"><div class="eicon">🔍</div><p>Nenhum produto encontrado</p></div>'; return; }
+  el.innerHTML = list.map(p => `<div class="product-item" onclick="openUso(${p.id})"><div class="pi"><div class="pname">${p.nome}</div><div class="pmeta"><span class="tipo-tag t-${p.tipo}">${p.tipo}</span>${stLabel(p)}</div></div><div><div class="pstock" style="color:${st(p)==='urgente'?'var(--red)':st(p)==='atencao'?'var(--amber)':'var(--green-bright)'}">${fmt(p.estoque)}</div><div class="punit">${p.un}</div></div></div>`).join('');
+}
+window.renderUso = renderUso;
+
+function renderRec() {
+  const q = document.getElementById('searchRec').value.toLowerCase();
+  const list = PRODUTOS.filter(p => (recFilt==='Todos'||p.tipo===recFilt) && p.nome.toLowerCase().includes(q));
+  const el = document.getElementById('recList');
+  if (!list.length) { el.innerHTML = '<div class="empty"><div class="eicon">🔍</div><p>Nenhum produto encontrado</p></div>'; return; }
+  el.innerHTML = list.map(p => `<div class="product-item" onclick="openRec(${p.id})"><div class="pi"><div class="pname">${p.nome}</div><div class="pmeta"><span class="tipo-tag t-${p.tipo}">${p.tipo}</span>Atual: ${fmt(p.estoque)} ${p.un}</div></div><div><div class="pstock" style="color:var(--orange)">📥</div><div class="punit">${p.embalagem} ${p.un}</div></div></div>`).join('');
+}
+window.renderRec = renderRec;
+
+// ─── MODAIS ───
+window.openUso = function(id) {
+  selId = id; const p = PRODUTOS.find(x => x.id===id);
+  document.getElementById('muTitle').textContent = p.nome;
+  document.getElementById('muSub').textContent = `${p.tipo} · ${p.un} · Emb: ${p.embalagem}${p.un}`;
+  document.getElementById('usoQty').value=''; document.getElementById('usoObs').value=''; document.getElementById('usoPreco').value='';
+  const pct = Math.min(100, p.minimo>0 ? (p.estoque/(p.minimo*2))*100 : 0);
+  const cl = p.estoque<=0?'low':p.estoque<p.minimo?'low':p.estoque<p.minimo*1.5?'mid':'ok';
+  document.getElementById('muStock').textContent = `${fmt(p.estoque)} / mín ${fmt(p.minimo)} ${p.un}`;
+  document.getElementById('muBar').style.width = pct+'%'; document.getElementById('muBar').className = 'stock-bar-fill '+cl;
+  document.getElementById('modalUso').classList.add('open');
+};
+
+window.openRec = function(id) {
+  selId = id; const p = PRODUTOS.find(x => x.id===id);
+  document.getElementById('mrTitle').textContent = p.nome;
+  document.getElementById('mrSub').textContent = `${p.tipo} · Embalagem padrão: ${p.embalagem} ${p.un}`;
+  document.getElementById('recQty').value = p.embalagem; document.getElementById('recPag').value=''; document.getElementById('recObs').value='';
+  document.getElementById('modalRec').classList.add('open');
+};
+
+window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); }));
+
+window.confirmarUso = async function() {
+  const qty = parseFloat(document.getElementById('usoQty').value);
+  if (!qty || qty<=0) { showToast('❌ Digite uma quantidade válida'); return; }
+  const p = PRODUTOS.find(x => x.id===selId);
+  const preco = parseFloat(document.getElementById('usoPreco').value)||0;
+  const novoEstoque = Math.max(0, p.estoque - qty);
+  try {
+    await updateDoc(doc(db, 'produtos', String(p.id)), {estoque: novoEstoque});
+    await addDoc(collection(db, 'historico'), {tipo:'uso', prodId:p.id, produto:p.nome, qty:fmt(qty), un:p.un, preco, data:fmtData(), obs:document.getElementById('usoObs').value, ts: Date.now()});
+    closeModal('modalUso'); showToast(`✓ ${fmt(qty)} ${p.un} de uso registrado!`);
+  } catch(e) { showToast('❌ Erro ao salvar. Verifique a conexão.'); }
+};
+
+window.confirmarRec = async function() {
+  const qty = parseFloat(document.getElementById('recQty').value);
+  if (!qty || qty<=0) { showToast('❌ Digite uma quantidade válida'); return; }
+  const p = PRODUTOS.find(x => x.id===selId);
+  try {
+    await updateDoc(doc(db, 'produtos', String(p.id)), {estoque: p.estoque + qty});
+    await addDoc(collection(db, 'historico'), {tipo:'recebimento', prodId:p.id, produto:p.nome, qty:fmt(qty), un:p.un, data:fmtData(), pag:document.getElementById('recPag').value, obs:document.getElementById('recObs').value, ts: Date.now()});
+    closeModal('modalRec'); showToast(`✓ ${fmt(qty)} ${p.un} recebidos!`);
+  } catch(e) { showToast('❌ Erro ao salvar.'); }
+};
+
+// ─── CORREÇÃO ───
+function renderCorrecao() {
+  const q = document.getElementById('searchCorr').value.toLowerCase();
+  const list = PRODUTOS.filter(p => (corrFilt==='Todos'||p.tipo===corrFilt) && p.nome.toLowerCase().includes(q));
+  const el = document.getElementById('correcaoList');
+  if (!list.length) { el.innerHTML='<div class="empty"><div class="eicon">🔍</div><p>Nenhum produto encontrado</p></div>'; return; }
+  el.innerHTML = list.map(p => {
+    const pend = PENDENTES.find(x => x.prodId===p.id);
+    const pendTag = pend ? `<span class="badge pendente" style="margin-left:6px;font-size:9px">⏳ Pendente</span>` : '';
+    return `<div class="correcao-item"><div class="correcao-info"><div class="correcao-name">${p.nome}${pendTag}</div><div class="correcao-meta"><span class="tipo-tag t-${p.tipo}">${p.tipo}</span>Sistema: <strong>${fmt(p.estoque)} ${p.un}</strong></div></div><input class="correcao-input" type="number" data-id="${p.id}" value="${pend?fmt(pend.novoValor):fmt(p.estoque)}" inputmode="decimal" step="0.1" min="0" oninput="markChanged(this,${p.id})"></div>`;
+  }).join('');
+}
+window.renderCorrecao = renderCorrecao;
+
+window.markChanged = function(inp, id) {
+  const p = PRODUTOS.find(x => x.id===id);
+  const v = parseFloat(inp.value);
+  inp.classList.toggle('changed', !isNaN(v) && Math.abs(v-p.estoque)>0.01);
+};
+
+window.enviarCorrecao = async function() {
+  const btn = document.getElementById('btnEnviar');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Enviando...';
+  let count = 0;
+  try {
+    for (const inp of document.querySelectorAll('.correcao-input')) {
+      const id = parseInt(inp.dataset.id); const novo = parseFloat(inp.value);
+      if (!isNaN(novo)) {
+        const p = PRODUTOS.find(x => x.id===id);
+        if (Math.abs(novo - p.estoque) > 0.01) {
+          // remove pendente anterior
+          const ant = PENDENTES.find(x => x.prodId===id);
+          if (ant) await deleteDoc(doc(db, 'pendentes', ant.docId));
+          await addDoc(collection(db, 'pendentes'), {prodId:id, produto:p.nome, un:p.un, tipo:p.tipo, valorSistema:p.estoque, novoValor:novo, data:fmtData(), ts:Date.now()});
+          count++;
+        }
+      }
+    }
+    showToast(count ? `📤 ${count} correção(ões) enviada(s) ao gestor!` : 'Nenhuma alteração para enviar');
+  } catch(e) { showToast('❌ Erro ao enviar.'); }
+  btn.disabled = false; btn.innerHTML = '📤 Enviar para validação';
+};
+
+// ─── VALIDAÇÃO ───
+function updatePendenteBadge() {
+  const n = PENDENTES.length;
+  const icon = document.getElementById('navConfIcon');
+  if (!icon) return;
+  icon.innerHTML = n > 0 ? `✅<span class="nav-badge">${n}</span>` : '✅';
+}
+
+function renderValidacao() {
+  const el = document.getElementById('validacaoList');
+  updatePendenteBadge();
+  if (!PENDENTES.length) { el.innerHTML='<div class="empty"><div class="eicon">✅</div><p>Nenhuma correção pendente</p></div>'; return; }
+  el.innerHTML = PENDENTES.map(pend => {
+    const diff = pend.novoValor - pend.valorSistema;
+    const diffClass = diff < 0 ? 'neg' : 'pos';
+    const diffStr = diff >= 0 ? `+${fmt(diff)}` : fmt(diff);
+    return `<div class="valid-item" id="vi-${pend.docId}">
+      <div class="valid-header"><div class="valid-name">${pend.produto}</div><span class="badge pendente">⏳ Pendente</span></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px"><span class="tipo-tag t-${pend.tipo}">${pend.tipo}</span>Enviado em ${pend.data}</div>
+      <div class="valid-vals">
+        <div class="valid-val-box"><div class="vv-label">Sistema</div><div class="vv-val">${fmt(pend.valorSistema)} ${pend.un}</div></div>
+        <div class="valid-val-box"><div class="vv-label">Contagem</div><div class="vv-val" style="color:var(--orange)">${fmt(pend.novoValor)} ${pend.un}</div></div>
+        <div class="valid-val-box ${diffClass}"><div class="vv-label">Diferença</div><div class="vv-val">${diffStr} ${pend.un}</div></div>
+      </div>
+      <div class="valid-actions">
+        <button class="btn-aprovar" onclick="aprovarCorrecao('${pend.docId}')">✓ Aprovar</button>
+        <button class="btn-rejeitar" onclick="rejeitarCorrecao('${pend.docId}')">✕ Rejeitar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.aprovarCorrecao = async function(docId) {
+  const pend = PENDENTES.find(x => x.docId===docId);
+  if (!pend) return;
+  const p = PRODUTOS.find(x => x.id===pend.prodId);
+  const diff = pend.novoValor - pend.valorSistema;
+  try {
+    await updateDoc(doc(db, 'produtos', String(pend.prodId)), {estoque: pend.novoValor});
+    await addDoc(collection(db, 'historico'), {tipo:'conferencia', prodId:pend.prodId, produto:pend.produto, qty:fmt(Math.abs(diff)), un:pend.un, data:fmtData(), obs:`Aprovado: ${fmt(pend.valorSistema)}→${fmt(pend.novoValor)}`, precoUnit:0, negativo:diff<0, ts:Date.now()});
+    await deleteDoc(doc(db, 'pendentes', docId));
+    showToast(`✓ Estoque de ${pend.produto} atualizado para ${fmt(pend.novoValor)} ${pend.un}`);
+  } catch(e) { showToast('❌ Erro ao aprovar.'); }
+};
+
+window.rejeitarCorrecao = async function(docId) {
+  try {
+    await deleteDoc(doc(db, 'pendentes', docId));
+    showToast('Correção rejeitada');
+  } catch(e) { showToast('❌ Erro.'); }
+};
+
+// ─── PEDIDOS ───
+function renderPedidos() {
+  const urgentes = PRODUTOS.filter(p => st(p)==='urgente');
+  const atencao  = PRODUTOS.filter(p => st(p)==='atencao');
+  const el = document.getElementById('pedidosList');
+  if (!urgentes.length && !atencao.length) { el.innerHTML='<div class="empty"><div class="eicon">✅</div><p>Tudo em ordem!</p></div>'; document.getElementById('pedidoSummary').innerHTML=''; return; }
+  const all = [...urgentes, ...atencao];
+  el.innerHTML = all.map(p => {
+    const s = st(p);
+    const qtdUnid = Math.max(p.embalagem, Math.ceil((p.minimo*2-p.estoque)/p.embalagem)*p.embalagem);
+    const nEmb = Math.ceil(qtdUnid/p.embalagem);
+    return `<div class="pedido-item"><div class="pedido-row"><div class="pedido-name">${p.nome}</div><div><div class="pedido-qty-main">${nEmb} emb.</div><div class="pedido-qty-sub">${fmt(qtdUnid)} ${p.un}</div></div></div><div class="pedido-meta"><span class="badge ${s}">${s==='urgente'?'🔴 Urgente':'🟡 Atenção'}</span> Atual: ${fmt(p.estoque)} · Mín: ${fmt(p.minimo)} ${p.un} · Emb: ${p.embalagem}${p.un}</div></div>`;
+  }).join('');
+  document.getElementById('pedidoSummary').innerHTML = `<div class="summary-box"><div class="sec-title" style="margin-bottom:10px">Resumo</div><div class="summary-row"><span style="color:var(--text-dim)">Urgentes</span><span style="color:var(--red);font-weight:700">${urgentes.length}</span></div><div class="summary-row"><span style="color:var(--text-dim)">Atenção</span><span style="color:var(--amber);font-weight:700">${atencao.length}</span></div><div class="summary-row"><span style="color:var(--text-dim)">Total itens</span><span style="font-weight:700">${urgentes.length+atencao.length}</span></div></div>`;
+}
+
+// ─── PRODUTOS ───
+function consumoMensalReal(prodId) {
+  const usos = HISTORY.filter(h => h.tipo==='uso' && h.prodId===prodId);
+  if (!usos.length) return null;
+  const meses = {};
+  usos.forEach(h => { const k = getM(h.data)+'/'+getY(h.data); meses[k]=(meses[k]||0)+parseFloat(h.qty)||0; });
+  const vals = Object.values(meses);
+  return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+}
+
+function renderProdutos() {
+  const q = document.getElementById('searchProd').value.toLowerCase();
+  const list = PRODUTOS.filter(p => (prodFilt==='Todos'||p.tipo===prodFilt) && p.nome.toLowerCase().includes(q));
+  const el = document.getElementById('produtosList');
+  if (!list.length) { el.innerHTML='<div class="empty"><div class="eicon">🔍</div><p>Nenhum produto encontrado</p></div>'; return; }
+  el.innerHTML = list.map(p => {
+    const mr = consumoMensalReal(p.id);
+    const mediaStr = mr!==null ? `${fmt(mr)} ${p.un}/mês (histórico)` : p.mensal ? `${fmt(p.mensal)} ${p.un}/mês (base)` : '—';
+    return `<div class="prod-manage-item"><div class="prod-manage-info"><div class="prod-manage-name">${p.nome}</div><div class="prod-manage-meta"><span class="tipo-tag t-${p.tipo}">${p.tipo}</span>Estoque: <strong>${fmt(p.estoque)} ${p.un}</strong> · Mín: ${fmt(p.minimo)}<br>Consumo médio: ${mediaStr}</div></div><div class="prod-manage-actions"><button class="btn-icon btn-edit" onclick="openEditProduto(${p.id})">✏️</button><button class="btn-icon btn-del" onclick="confirmarDeletar(${p.id})">🗑</button></div></div>`;
+  }).join('');
+}
+window.renderProdutos = renderProdutos;
+
+window.openNovoProduto = function() {
+  document.getElementById('mpTitle').textContent='Novo Produto';
+  ['mpId','mpNome','mpEmb','mpMin','mpMensal'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mpTipo').value='Coloração'; document.getElementById('mpUn').value='g'; document.getElementById('mpEstoque').value='0';
+  document.getElementById('btnDeletarProd').style.display='none';
+  document.getElementById('modalProd').classList.add('open');
+};
+
+window.openEditProduto = function(id) {
+  const p = PRODUTOS.find(x=>x.id===id);
+  document.getElementById('mpTitle').textContent='Editar Produto';
+  document.getElementById('mpId').value=id; document.getElementById('mpNome').value=p.nome;
+  document.getElementById('mpTipo').value=p.tipo; document.getElementById('mpUn').value=p.un;
+  document.getElementById('mpEmb').value=p.embalagem; document.getElementById('mpMin').value=p.minimo;
+  document.getElementById('mpMensal').value=p.mensal; document.getElementById('mpEstoque').value=p.estoque;
+  document.getElementById('btnDeletarProd').style.display='block';
+  document.getElementById('modalProd').classList.add('open');
+};
+
+window.salvarProduto = async function() {
+  const nome = document.getElementById('mpNome').value.trim();
+  if (!nome) { showToast('❌ Digite o nome do produto'); return; }
+  const emb = parseFloat(document.getElementById('mpEmb').value);
+  if (!emb||emb<=0) { showToast('❌ Digite a embalagem'); return; }
+  const id = document.getElementById('mpId').value;
+  const dados = {nome, tipo:document.getElementById('mpTipo').value, un:document.getElementById('mpUn').value, embalagem:emb, minimo:parseFloat(document.getElementById('mpMin').value)||0, mensal:parseFloat(document.getElementById('mpMensal').value)||0, estoque:parseFloat(document.getElementById('mpEstoque').value)||0};
+  try {
+    if (id) { await updateDoc(doc(db,'produtos',String(id)), dados); showToast('✓ Produto atualizado!'); }
+    else { const nid = nextId++; await setDoc(doc(db,'produtos',String(nid)), {...dados, id:nid}); showToast('✓ Produto adicionado!'); }
+    closeModal('modalProd'); buildFilters();
+  } catch(e) { showToast('❌ Erro ao salvar.'); }
+};
+
+window.confirmarDeletar = async function(id) {
+  const p = PRODUTOS.find(x=>x.id===id);
+  if (confirm(`Excluir "${p.nome}"?`)) {
+    try { await deleteDoc(doc(db,'produtos',String(id))); showToast('🗑 Produto excluído'); buildFilters(); }
+    catch(e) { showToast('❌ Erro ao excluir.'); }
+  }
+};
+
+window.deletarProduto = function() {
+  const id = parseInt(document.getElementById('mpId').value);
+  if (id) { confirmarDeletar(id); closeModal('modalProd'); }
+};
+
+// ─── HISTÓRICO ───
+window.setHistFilt = function(t, el) {
+  histFilt = t;
+  document.querySelectorAll('#sec-historico .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderHistory();
+};
+
+function renderHistory() {
+  let list = [...HISTORY].reverse();
+  if (histFilt!=='todos') list = list.filter(h=>h.tipo===histFilt);
+  const el = document.getElementById('historyList');
+  if (!list.length) { el.innerHTML='<div class="empty"><div class="eicon">📭</div><p>Nenhuma movimentação aqui</p></div>'; return; }
+  el.innerHTML = list.map(h=>`<div class="history-item"><div class="history-dot ${h.tipo}"></div><div class="history-info"><div class="history-title">${h.produto}</div><div class="history-meta">${tipoLabel(h.tipo)} · ${h.data}${h.obs?' · '+h.obs:''}${h.pag?' · '+h.pag:''}</div></div><div class="history-val" style="color:${histColor(h.tipo)}">${h.tipo==='uso'||h.tipo==='conferencia'?'-':'+'}${h.qty} ${h.un}</div></div>`).join('');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ─── START ───
+initApp();
+</script>
+</body>
+</html>
